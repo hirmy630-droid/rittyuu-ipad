@@ -134,19 +134,70 @@
             background: #242428;
             color: #ffffff;
             font-weight: 800;
-            font-size: 17px;
-            padding: 2px 14px;
-            border-radius: 0px;
+            font-size: 19px;
+            padding: 4px 18px;
+            border-radius: 10px;
             border: 1px solid #44444a;
             outline: none;
             cursor: pointer;
-            direction: rtl;
         }
-        .slot-select-box option {
-            direction: ltr;
+        .number-panel-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 499;
+        }
+        .number-panel {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(560px, calc(100vw - 24px));
+            top: calc(env(safe-area-inset-top) + 120px);
             background: #1c1c1e;
-            color: #ffffff;
+            border: 1px solid #3a3a3c;
+            border-radius: 20px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+            z-index: 500;
+            overflow: hidden;
         }
+        .number-panel.hidden, .number-panel-backdrop.hidden { display: none; }
+        .number-panel-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 14px 4px;
+        }
+        .number-panel-header .title { font-size: 15px; font-weight: 700; color: #a1a1aa; }
+        .number-panel-header button {
+            background: transparent; border: none;
+            font-size: 17px; font-weight: 700; padding: 6px 8px; cursor: pointer;
+        }
+        .number-cancel { color: #a1a1aa; }
+        .number-done { color: var(--ios-orange); }
+        .number-wheel-wrap { position: relative; }
+        .number-wheel-band {
+            position: absolute; left: 10px; right: 10px;
+            top: 104px; height: 52px;
+            background: rgba(255,255,255,0.09);
+            border-radius: 14px;
+            pointer-events: none;
+        }
+        .number-wheel {
+            height: 260px;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding: 104px 0;
+            box-sizing: border-box;
+        }
+        .number-wheel::-webkit-scrollbar { display: none; }
+        .number-option {
+            height: 52px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+            scroll-snap-align: center;
+            cursor: pointer;
+        }
+        .number-option.selected { color: var(--ios-orange); font-weight: 800; }
 
         .elbow-card {
             background: var(--ios-panel);
@@ -286,30 +337,31 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             grid-template-rows: repeat(4, 1fr);
-            gap: 1px;
-            background: var(--ios-border);
-            margin: 2px 0 0;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid var(--ios-border);
+            gap: 8px;
+            background: transparent;
+            margin: 6px 0 2px;
             flex: 1;
             min-height: 200px;
         }
 
         .key-btn {
-            background: #1c1c1e;
+            background: #242428;
             color: white;
             height: 100%;
             min-height: 48px;
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.07);
             font-size: 22px;
             font-weight: 600;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.1s;
+            transition: background 0.1s, transform 0.05s;
             user-select: none;
+            cursor: pointer;
         }
-        .key-btn:active { background: #333336; }
+        .key-btn:active { background: #333336; transform: scale(0.96); }
         .key-btn.gray { background: #2c2c2e; color: var(--ios-silver); font-size: 16px; }
         .key-btn.clear { background: #3a3a3e; color: #ff453a; font-size: 16px; font-weight: 700; }
 
@@ -685,6 +737,9 @@
 
     <div id="toast">コピーしました</div>
 
+    <div id="number-panel-backdrop" class="number-panel-backdrop hidden" onclick="closeNumberPanel()"></div>
+    <div id="number-panel" class="number-panel hidden"></div>
+
     <!-- 全入力リセット確認モーダル -->
     <div id="reset-modal" class="modal-overlay" onclick="if (event.target === this) closeResetModal()">
         <div class="modal-box">
@@ -765,9 +820,8 @@
         <section class="pane-left">
             <div class="common-size-card">
                 <div class="flex items-center gap-2">
-                    <span class="text-[13px] font-bold text-zinc-300">番号 ▼</span>
-                    <select id="shared-slot" class="slot-select-box" onchange="changeSlot(this.value)">
-                    </select>
+                    <span class="text-[13px] font-bold text-zinc-300">番号</span>
+                    <button id="shared-slot" class="slot-select-box" onclick="toggleNumberPanel()">1番 ▼</button>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="text-[13px] font-bold text-zinc-400">重寸法 (固定)</span>
@@ -1065,17 +1119,119 @@
         let activeInputId = 'v-core';
         let isOverwriteMode = true;
 
+        // 番号ごとの標準寸法（iPhone版と同じ）。
+        // 縦の柱寸+足は「横の柱寸法＋足」なので、足は差の140で固定になる。
+        function standardDims(slot) {
+            const n = parseInt(slot, 10);
+            if ((n >= 1 && n <= 13) || n === 20) return { vertical: 340, horizontal: 200, leg: 140 };
+            if (n >= 14 && n <= 19) return { vertical: 390, horizontal: 250, leg: 140 };
+            return null; // 21・22番は標準寸法なし（前番号から引き継ぎ）
+        }
+
+        function applyStandardDims(slot) {
+            const dims = standardDims(slot);
+            if (!dims) return;
+            inputs['h-extra'] = String(dims.horizontal);
+            inputs['v-leg'] = String(dims.leg);
+            secondaryDefaults['h-extra'] = inputs['h-extra'];
+            secondaryDefaults['v-leg'] = inputs['v-leg'];
+            try {
+                localStorage.setItem(SECONDARY_DEFAULTS_KEY, JSON.stringify(secondaryDefaults));
+            } catch (e) {}
+        }
+
+        let pendingSlot = 1;
+        const WHEEL_ITEM_H = 52;
+
         function initSlotSelector() {
-            const sel = document.getElementById('shared-slot');
-            if (!sel) return;
-            sel.innerHTML = '';
+            updateSlotDisplay();
+        }
+
+        function updateSlotDisplay() {
+            const btn = document.getElementById('shared-slot');
+            if (btn) btn.textContent = `${currentSlot}番 ▼`;
+        }
+
+        function setupNumberWheel() {
+            const panel = document.getElementById('number-panel');
+            if (!panel) return;
+            pendingSlot = currentSlot;
+            panel.innerHTML = `
+                <div class="number-panel-header">
+                    <button class="number-cancel" onclick="closeNumberPanel()">キャンセル</button>
+                    <span class="title">番号を選択</span>
+                    <button class="number-done" onclick="confirmSlot()">完了</button>
+                </div>
+                <div class="number-wheel-wrap">
+                    <div class="number-wheel-band"></div>
+                    <div class="number-wheel" id="number-wheel"></div>
+                </div>`;
+            const wheel = document.getElementById('number-wheel');
             for (let i = 1; i <= 22; i++) {
-                const opt = document.createElement('option');
-                opt.value = i;
-                opt.textContent = i;
-                if (i === currentSlot) opt.selected = true;
-                sel.appendChild(opt);
+                const dims = standardDims(i);
+                const item = document.createElement('div');
+                item.className = 'number-option';
+                item.textContent = dims
+                    ? `${i}番=縦${dims.vertical} 横${dims.horizontal}`
+                    : `${i}番`;
+                item.onclick = () => scrollWheelTo(i, true);
+                wheel.appendChild(item);
             }
+            wheel.onscroll = () => {
+                const idx = Math.max(0, Math.min(21, Math.round(wheel.scrollTop / WHEEL_ITEM_H)));
+                pendingSlot = idx + 1;
+                updateWheelStyles();
+            };
+            updateWheelStyles();
+        }
+
+        function updateWheelStyles() {
+            const wheel = document.getElementById('number-wheel');
+            if (!wheel) return;
+            const center = pendingSlot - 1;
+            Array.from(wheel.children).forEach((item, idx) => {
+                const dist = Math.abs(idx - center);
+                item.classList.toggle('selected', dist === 0);
+                item.style.opacity = dist === 0 ? '1' : dist === 1 ? '0.55' : dist === 2 ? '0.3' : '0.15';
+                item.style.transform = `scale(${dist === 0 ? 1 : dist === 1 ? 0.92 : 0.85})`;
+            });
+        }
+
+        function scrollWheelTo(slot, smooth) {
+            const wheel = document.getElementById('number-wheel');
+            if (!wheel) return;
+            pendingSlot = slot;
+            updateWheelStyles();
+            if (wheel.scrollTo) {
+                wheel.scrollTo({ top: (slot - 1) * WHEEL_ITEM_H, behavior: smooth ? 'smooth' : 'auto' });
+            } else {
+                wheel.scrollTop = (slot - 1) * WHEEL_ITEM_H;
+            }
+        }
+
+        function toggleNumberPanel() {
+            const panel = document.getElementById('number-panel');
+            if (panel && panel.classList.contains('hidden')) {
+                setupNumberWheel();
+                panel.classList.remove('hidden');
+                document.getElementById('number-panel-backdrop').classList.remove('hidden');
+                setTimeout(() => scrollWheelTo(currentSlot, false), 0);
+            } else {
+                closeNumberPanel();
+            }
+        }
+
+        function closeNumberPanel() {
+            const panel = document.getElementById('number-panel');
+            if (panel) panel.classList.add('hidden');
+            const backdrop = document.getElementById('number-panel-backdrop');
+            if (backdrop) backdrop.classList.add('hidden');
+        }
+
+        function confirmSlot() {
+            const slot = pendingSlot;
+            closeNumberPanel();
+            changeSlot(slot);
         }
 
         function changeSlot(val) {
@@ -1092,8 +1248,7 @@
                 localStorage.setItem(CURRENT_SLOT_KEY, currentSlot);
             } catch (e) {}
 
-            const targetSelect = document.getElementById('shared-slot');
-            if (targetSelect) targetSelect.value = currentSlot;
+            updateSlotDisplay();
 
             const targetData = slotData[currentSlot] || createEmptySlot();
             Object.keys(inputs).forEach(key => {
@@ -1108,6 +1263,10 @@
                     inputs[field] = secondaryDefaults[field];
                 }
             });
+
+            // 番号の標準寸法を自動入力（21・22番は引き継ぎのまま）
+            applyStandardDims(currentSlot);
+            saveInputsToStorage();
 
             Object.keys(inputs).forEach(key => {
                 updateFieldDisplay(key, inputs[key]);
@@ -2330,6 +2489,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             initSlotSelector();
+            applyStandardDims(currentSlot);
 
             Object.keys(inputs).forEach(key => {
                 updateFieldDisplay(key, inputs[key]);
