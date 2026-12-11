@@ -1,9 +1,14 @@
-const CACHE_NAME = 'kawaguchi-ipad-pwa-20261110-v1';
+// 川口立駐 (iPad版) Service Worker
+// オンライン時は常にネットワークから最新を取得し、オフライン時だけキャッシュを使う。
+// そのため、アプリを更新しても古い画面が残ることはない。
+const CACHE_NAME = 'kawaguchi-ipad-pwa-20261211-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './sw.js'
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -42,7 +47,7 @@ self.addEventListener('fetch', (event) => {
       return response;
     } catch (err) {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
+      const cached = await cache.match(request, { ignoreSearch: true });
       if (cached) return cached;
       if (request.mode === 'navigate') {
         const fallback = await cache.match('./index.html');

@@ -2,9 +2,16 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="川口立駐">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
     <title>川口立駐 (iPad版)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
             --ios-bg: #000000;
@@ -588,6 +595,112 @@
             color: #4ade80;
             border: 1px solid #28542c;
         }
+
+        /* ===== ユーティリティ（旧Tailwind CDNの代替・オフライン対応） ===== */
+        button, input, select { font: inherit; color: inherit; }
+        button { background: transparent; border: 0; padding: 0; cursor: pointer; }
+        h3, p { margin: 0; }
+        svg { display: block; vertical-align: middle; }
+        body, button, .calc-cell, .history-item { touch-action: manipulation; }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .inline-block { display: inline-block; }
+        .items-center { align-items: center; }
+        .items-baseline { align-items: baseline; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-0\.5 { gap: 2px; }
+        .gap-2 { gap: 8px; }
+        .gap-2\.5 { gap: 10px; }
+        .gap-3 { gap: 12px; }
+        .w-1\.5 { width: 6px; }
+        .w-12 { width: 48px; }
+        .w-full { width: 100%; }
+        .w-\[24px\] { width: 24px; }
+        .h-1\.5 { height: 6px; }
+        .h-10 { height: 40px; }
+        .h-12 { height: 48px; }
+        .h-auto { height: auto; }
+        .max-h-\[290px\] { max-height: 290px; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .mb-0\.5 { margin-bottom: 2px; }
+        .mb-1 { margin-bottom: 4px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-4 { margin-bottom: 16px; }
+        .ml-0\.5 { margin-left: 2px; }
+        .p-1 { padding: 4px; }
+        .p-2 { padding: 8px; }
+        .px-1 { padding-left: 4px; padding-right: 4px; }
+        .px-2 { padding-left: 8px; padding-right: 8px; }
+        .px-2\.5 { padding-left: 10px; padding-right: 10px; }
+        .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
+        .py-1 { padding-top: 4px; padding-bottom: 4px; }
+        .py-10 { padding-top: 40px; padding-bottom: 40px; }
+        .pb-2\.5 { padding-bottom: 10px; }
+        .border { border: 1px solid #e5e7eb; }
+        .border-b { border-bottom: 1px solid #e5e7eb; }
+        .border-zinc-800 { border-color: #27272a; }
+        .border-red-800\/80 { border-color: rgba(153, 27, 27, 0.8); }
+        .border-red-900\/60 { border-color: rgba(127, 29, 29, 0.6); }
+        .border-sky-900\/70 { border-color: rgba(12, 74, 110, 0.7); }
+        .rounded { border-radius: 4px; }
+        .rounded-xl { border-radius: 12px; }
+        .rounded-full { border-radius: 9999px; }
+        .bg-\[\#0e0e11\] { background-color: #0e0e11; }
+        .bg-black\/40 { background-color: rgba(0, 0, 0, 0.4); }
+        .bg-zinc-800 { background-color: #27272a; }
+        .bg-red-600 { background-color: #dc2626; }
+        .bg-red-950\/40 { background-color: rgba(69, 10, 10, 0.4); }
+        .bg-red-950\/60 { background-color: rgba(69, 10, 10, 0.6); }
+        .bg-sky-950\/50 { background-color: rgba(8, 47, 73, 0.5); }
+        .bg-orange-400 { background-color: #fb923c; }
+        .bg-orange-500 { background-color: #f97316; }
+        .bg-emerald-400 { background-color: #34d399; }
+        .hover\:bg-zinc-700:hover { background-color: #3f3f46; }
+        .hover\:bg-red-500:hover { background-color: #ef4444; }
+        .hover\:bg-orange-400:hover { background-color: #fb923c; }
+        .text-xs { font-size: 12px; line-height: 16px; }
+        .text-sm { font-size: 14px; line-height: 20px; }
+        .text-base { font-size: 16px; line-height: 24px; }
+        .text-lg { font-size: 18px; line-height: 28px; }
+        .text-xl { font-size: 20px; line-height: 28px; }
+        .text-\[11px\] { font-size: 11px; }
+        .text-\[12px\] { font-size: 12px; }
+        .text-\[13px\] { font-size: 13px; }
+        .text-\[15px\] { font-size: 15px; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .font-extrabold { font-weight: 800; }
+        .leading-relaxed { line-height: 1.625; }
+        .tracking-tight { letter-spacing: -0.025em; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-white { color: #ffffff; }
+        .text-white\/70 { color: rgba(255, 255, 255, 0.7); }
+        .text-white\/90 { color: rgba(255, 255, 255, 0.9); }
+        .text-zinc-200 { color: #e4e4e7; }
+        .text-zinc-300 { color: #d4d4d8; }
+        .text-zinc-400 { color: #a1a1aa; }
+        .text-zinc-500 { color: #71717a; }
+        .text-zinc-600 { color: #52525b; }
+        .text-red-400 { color: #f87171; }
+        .text-orange-400 { color: #fb923c; }
+        .text-orange-500 { color: #f97316; }
+        .text-amber-500 { color: #f59e0b; }
+        .text-sky-300 { color: #7dd3fc; }
+        .text-green-300 { color: #86efac; }
+        .text-indigo-300 { color: #a5b4fc; }
+        .text-purple-300 { color: #d8b4fe; }
+        .hover\:text-amber-500:hover { color: #f59e0b; }
+        .hover\:text-red-300:hover { color: #fca5a5; }
+        .hover\:text-red-400:hover { color: #f87171; }
+        .hover\:text-sky-200:hover { color: #bae6fd; }
+        .status-badge.offline {
+            background: #2e1c1c;
+            color: #f87171;
+            border-color: #542828;
+        }
     </style>
 </head>
 <body>
@@ -595,14 +708,14 @@
     <div id="toast">コピーしました</div>
 
     <!-- 全入力リセット確認モーダル -->
-    <div id="reset-modal" class="modal-overlay">
+    <div id="reset-modal" class="modal-overlay" onclick="if (event.target === this) closeResetModal()">
         <div class="modal-box">
             <div class="w-12 h-12 rounded-full bg-red-950/60 border border-red-800/80 text-red-400 mx-auto flex items-center justify-center mb-3">
                 <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
             </div>
             <h3 class="text-base font-bold text-white mb-1">現在の番号の数値をリセット</h3>
             <p class="text-[13px] text-zinc-400 mb-4 leading-relaxed">
-                番号 <span id="reset-slot-num" class="text-orange-400 font-bold">1</span> の入力数値をクリアします。<br><span class="text-xs text-zinc-500">（保存済みの履歴データは残ります）</span>
+                番号 <span id="reset-slot-num" class="text-orange-400 font-bold">1</span> の入力数値をクリアします。<br><span class="text-xs text-zinc-500">（吊金具・足・柱寸法と、保存済みの履歴データは残ります）</span>
             </p>
             <div class="grid grid-cols-2 gap-2">
                 <button onclick="closeResetModal()" class="h-10 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold rounded-xl text-[13px]">
@@ -616,7 +729,7 @@
     </div>
 
     <!-- 履歴データ編集モーダル -->
-    <div id="edit-modal" class="modal-overlay">
+    <div id="edit-modal" class="modal-overlay" onclick="if (event.target === this) closeEditModal()">
         <div class="modal-box">
             <h3 id="edit-title" class="text-base font-bold text-white mb-4">履歴データを編集</h3>
             <div class="edit-field">
@@ -635,6 +748,22 @@
                 </button>
                 <button onclick="saveEditHistory()" class="h-10 bg-orange-500 hover:bg-orange-400 text-white font-bold rounded-xl text-[13px]">
                     保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 削除確認モーダル -->
+    <div id="confirm-modal" class="modal-overlay" onclick="if (event.target === this) closeConfirmModal()">
+        <div class="modal-box">
+            <h3 id="confirm-title" class="text-base font-bold text-white mb-1">削除しますか？</h3>
+            <p id="confirm-message" class="text-[13px] text-zinc-400 mb-4 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeConfirmModal()" class="h-10 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold rounded-xl text-[13px]">
+                    キャンセル
+                </button>
+                <button onclick="executeConfirmAction()" class="h-10 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl text-[13px]">
+                    削除
                 </button>
             </div>
         </div>
@@ -852,7 +981,11 @@
         try {
             const savedSec = JSON.parse(localStorage.getItem(SECONDARY_DEFAULTS_KEY));
             if (savedSec && typeof savedSec === 'object') {
-                secondaryDefaults = Object.assign(secondaryDefaults, savedSec);
+                ['d-extra', 'v-leg', 'h-extra'].forEach(key => {
+                    if (savedSec[key] !== undefined && savedSec[key] !== null) {
+                        secondaryDefaults[key] = String(savedSec[key]);
+                    }
+                });
             }
         } catch (e) {}
 
@@ -867,7 +1000,7 @@
         function createEmptySlot() {
             return {
                 'd-core': '',
-                'd-extra': secondaryDefaults['d-extra'] || '0',
+                'd-extra': secondaryDefaults['d-extra'] ?? '0',
                 'v-core': '',
                 'v-leg': secondaryDefaults['v-leg'] || '',
                 'v-plus': '',
@@ -885,8 +1018,13 @@
             const savedSlots = JSON.parse(localStorage.getItem(SLOT_DATA_KEY));
             if (savedSlots && typeof savedSlots === 'object') {
                 for (let i = 1; i <= 22; i++) {
-                    if (savedSlots[i]) {
-                        slotData[i] = Object.assign(createEmptySlot(), savedSlots[i]);
+                    if (savedSlots[i] && typeof savedSlots[i] === 'object') {
+                        const clean = {};
+                        Object.keys(createEmptySlot()).forEach(key => {
+                            const v = savedSlots[i][key];
+                            clean[key] = (v === undefined || v === null) ? slotData[i][key] : String(v);
+                        });
+                        slotData[i] = clean;
                     }
                 }
             }
@@ -905,7 +1043,7 @@
             }
         }
         for (let i = 1; i <= 22; i++) {
-            slotData[i]['d-extra'] = secondaryDefaults['d-extra'] || '0';
+            slotData[i]['d-extra'] = secondaryDefaults['d-extra'] ?? '0';
         }
 
         const inputs = Object.assign({}, slotData[currentSlot]);
@@ -920,14 +1058,35 @@
             'h-extra': '0'
         };
 
+        let historyIdCounter = 0;
+        function makeHistoryId() {
+            // 連続保存でも重複しないID（ミリ秒×1000＋連番）
+            return Date.now() * 1000 + (historyIdCounter++ % 1000);
+        }
+
         let histories = [];
         try {
-            histories = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (Array.isArray(parsed)) {
+                const seenIds = new Set();
+                histories = parsed
+                    .filter(h => h && typeof h === 'object')
+                    .map(h => {
+                        if (typeof h.id !== 'number' || seenIds.has(h.id)) {
+                            h.id = makeHistoryId();
+                        }
+                        seenIds.add(h.id);
+                        return h;
+                    });
+            }
         } catch (e) {
             histories = [];
         }
 
-        let isDiagramFlipped = localStorage.getItem(FLIP_STORAGE_KEY) === 'true';
+        let isDiagramFlipped = false;
+        try {
+            isDiagramFlipped = localStorage.getItem(FLIP_STORAGE_KEY) === 'true';
+        } catch (e) {}
         let activeInputId = 'v-core';
         let isOverwriteMode = true;
 
@@ -967,7 +1126,7 @@
             });
 
             // 吊金具は全番号共通なので、番号を変えても入力済みの寸法をそのまま使う
-            inputs['d-extra'] = secondaryDefaults['d-extra'] || '0';
+            inputs['d-extra'] = secondaryDefaults['d-extra'] ?? '0';
 
             ['v-leg', 'h-extra'].forEach(field => {
                 if (!inputs[field] && secondaryDefaults[field]) {
@@ -1007,10 +1166,11 @@
                 isOverwriteMode = false;
             } else {
                 if (isOverwriteMode) {
-                    val = key;
+                    val = key === '00' ? '0' : key;
                     isOverwriteMode = false;
-                } else {
-                    val = (val === '0') ? key : val + key;
+                } else if (val.replace(/[^0-9]/g, '').length + key.length <= 6) {
+                    // 桁数制限（長すぎる入力で切寸法がInfinityになるのを防ぐ）
+                    val = (val === '0' || val === '') ? (key === '00' ? '0' : key) : val + key;
                 }
             }
 
@@ -1046,6 +1206,13 @@
         }
 
         window.addEventListener('keydown', (e) => {
+            const confirmModal = document.getElementById('confirm-modal');
+            if (confirmModal && confirmModal.classList.contains('active')) {
+                if (e.key === 'Escape') closeConfirmModal();
+                if (e.key === 'Enter') executeConfirmAction();
+                return;
+            }
+
             const editModal = document.getElementById('edit-modal');
             if (editModal && editModal.classList.contains('active')) {
                 if (e.key === 'Escape') closeEditModal();
@@ -1324,7 +1491,7 @@
 
         function executeResetInputs() {
             inputs['d-core'] = '';
-            inputs['d-extra'] = secondaryDefaults['d-extra'] || '0';
+            inputs['d-extra'] = secondaryDefaults['d-extra'] ?? '0';
             inputs['v-core'] = '';
             inputs['v-leg'] = secondaryDefaults['v-leg'] || '';
             inputs['v-plus'] = '';
@@ -1456,67 +1623,63 @@
             return { 'h-core': inputs['h-core'], 'h-extra': inputs['h-extra'] };
         }
 
+        const HISTORY_MAX = 50;
+
+        // 新規保存分の空きを作る。古い未ロックから消し、ロック中で空きが作れなければfalse
+        // （以前は保存したばかりのデータ自体が消えることがあった）
+        function makeHistoryRoom(newCount) {
+            const lockedCount = histories.filter(h => h.locked).length;
+            if (lockedCount + newCount > HISTORY_MAX) return false;
+            while (histories.length + newCount > HISTORY_MAX) {
+                const unlockedIdx = histories.map(h => !!h.locked).lastIndexOf(false);
+                if (unlockedIdx === -1) return false;
+                histories.splice(unlockedIdx, 1);
+            }
+            return true;
+        }
+
+        function historyDateTime() {
+            const now = new Date();
+            return {
+                date: `${now.getMonth() + 1}/${now.getDate()}`,
+                time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+        }
+
         function saveAllRecords() {
-            const drainRes = calcDrain();
-            const vertRes = calcVertical();
-            const horizRes = calcHorizontal();
+            const candidates = [
+                { type: 'drain', typeLabel: 'ドレン下', main: inputs['d-core'], res: calcDrain(), descLabel: 'ドレン下' },
+                { type: 'vertical', typeLabel: '縦エルボ', main: inputs['v-core'], res: calcVertical(), descLabel: '芯-柱' },
+                { type: 'horizontal', typeLabel: '横エルボ', main: inputs['h-core'], res: calcHorizontal(), descLabel: '芯-柱' }
+            ].filter(c => c.main && c.main !== '0');
 
-            const cDrain = inputs['d-core'];
-            const cVert = inputs['v-core'];
-            const cHoriz = inputs['h-core'];
-
-            const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-            const newRecords = [
-                {
-                    id: Date.now() + 1,
-                    type: 'drain',
-                    typeLabel: 'ドレン下',
-                    slot: String(currentSlot),
-                    desc: (cDrain && cDrain !== '0') ? `ドレン下:${formatNum(cDrain)}` : 'ドレン下:',
-                    result: (cDrain && cDrain !== '0') ? drainRes : '',
-                    inputs: recordInputsFor('drain'),
-                    time: nowTime,
-                    locked: false
-                },
-                {
-                    id: Date.now() + 2,
-                    type: 'vertical',
-                    typeLabel: '縦エルボ',
-                    slot: String(currentSlot),
-                    desc: (cVert && cVert !== '0') ? `芯-柱:${formatNum(cVert)}` : '芯-柱:',
-                    result: (cVert && cVert !== '0') ? vertRes : '',
-                    inputs: recordInputsFor('vertical'),
-                    time: nowTime,
-                    locked: false
-                },
-                {
-                    id: Date.now() + 3,
-                    type: 'horizontal',
-                    typeLabel: '横エルボ',
-                    slot: String(currentSlot),
-                    desc: (cHoriz && cHoriz !== '0') ? `芯-柱:${formatNum(cHoriz)}` : '芯-柱:',
-                    result: (cHoriz && cHoriz !== '0') ? horizRes : '',
-                    inputs: recordInputsFor('horizontal'),
-                    time: nowTime,
-                    locked: false
-                }
-            ];
-
-            histories.unshift(...newRecords);
-
-            while (histories.length > 50) {
-                const unlockedIdx = histories.map(h => h.locked).lastIndexOf(false);
-                if (unlockedIdx !== -1) {
-                    histories.splice(unlockedIdx, 1);
-                } else {
-                    break;
-                }
+            if (candidates.length === 0) {
+                showToast("入力がありません");
+                return;
+            }
+            if (!makeHistoryRoom(candidates.length)) {
+                showToast("履歴がロック中で上限50件のため保存できません");
+                return;
             }
 
+            const dt = historyDateTime();
+            const newRecords = candidates.map(c => ({
+                id: makeHistoryId(),
+                type: c.type,
+                typeLabel: c.typeLabel,
+                slot: String(currentSlot),
+                desc: `${c.descLabel}:${formatNum(c.main)}`,
+                result: c.res,
+                inputs: recordInputsFor(c.type),
+                date: dt.date,
+                time: dt.time,
+                locked: false
+            }));
+
+            histories.unshift(...newRecords);
             saveToStorage();
             renderHistories();
-            showToast(`番号 ${currentSlot} を全保存しました`);
+            showToast(`番号 ${currentSlot} を全保存しました（${newRecords.length}件）`);
             isOverwriteMode = true;
         }
 
@@ -1539,28 +1702,30 @@
                 mainVal = inputs['h-core'];
             }
 
-            const hasVal = mainVal && mainVal !== '0';
-            const descStr = hasVal ? `${type === 'drain' ? 'ドレン下' : '芯-柱'}:${formatNum(mainVal)}` : `${type === 'drain' ? 'ドレン下' : '芯-柱'}:`;
+            if (!mainVal || mainVal === '0') {
+                showToast("入力がありません");
+                return;
+            }
+            if (!makeHistoryRoom(1)) {
+                showToast("履歴がロック中で上限50件のため保存できません");
+                return;
+            }
 
+            const dt = historyDateTime();
             const record = {
-                id: Date.now(),
+                id: makeHistoryId(),
                 type: type,
                 typeLabel: label,
                 slot: String(currentSlot),
-                desc: descStr,
-                result: hasVal ? res : '',
+                desc: `${type === 'drain' ? 'ドレン下' : '芯-柱'}:${formatNum(mainVal)}`,
+                result: res,
                 inputs: recordInputsFor(type),
-                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                date: dt.date,
+                time: dt.time,
                 locked: false
             };
 
             histories.unshift(record);
-
-            if (histories.length > 50) {
-                const unlockedIdx = histories.map(h => h.locked).lastIndexOf(false);
-                if (unlockedIdx !== -1) histories.splice(unlockedIdx, 1);
-            }
-
             saveToStorage();
             renderHistories();
             showToast(`${label} [番号 ${currentSlot}] を保存しました`);
@@ -1576,23 +1741,60 @@
             }
         }
 
+        // ===== 削除確認 =====
+        let pendingConfirmAction = null;
+
+        function openConfirmModal(title, message, action) {
+            pendingConfirmAction = action;
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-message').innerText = message;
+            document.getElementById('confirm-modal').classList.add('active');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmAction = null;
+            const modal = document.getElementById('confirm-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        function executeConfirmAction() {
+            const action = pendingConfirmAction;
+            closeConfirmModal();
+            if (action) action();
+        }
+
         function deleteHistory(id) {
-            histories = histories.filter(x => x.id !== id);
-            saveToStorage();
-            renderHistories();
-            showToast("削除しました");
+            const item = histories.find(x => x.id === id);
+            if (!item) return;
+            openConfirmModal(
+                '履歴を削除しますか？',
+                `${item.typeLabel || ''} 番号${item.slot || item.customNo || '1'} ${item.desc || ''} 切寸法${item.result || ''}mm を削除します。`,
+                () => {
+                    histories = histories.filter(x => x.id !== id);
+                    saveToStorage();
+                    renderHistories();
+                    showToast("削除しました");
+                }
+            );
         }
 
         function clearHistory() {
             const lockedOnes = histories.filter(h => h.locked);
-            if (histories.length === lockedOnes.length) {
+            const deletable = histories.length - lockedOnes.length;
+            if (deletable === 0) {
                 showToast("削除できる履歴がありません（ロック中）");
                 return;
             }
-            histories = lockedOnes;
-            saveToStorage();
-            renderHistories();
-            showToast("未ロックの履歴を削除しました");
+            openConfirmModal(
+                '履歴を消去しますか？',
+                `ロックされていない履歴${deletable}件をすべて削除します。ロック中の${lockedOnes.length}件は残ります。`,
+                () => {
+                    histories = histories.filter(h => h.locked);
+                    saveToStorage();
+                    renderHistories();
+                    showToast("未ロックの履歴を削除しました");
+                }
+            );
         }
 
         // ===== 履歴データの編集（タップで開く） =====
@@ -1612,6 +1814,17 @@
 
         // 編集欄の構成と初期値。保存時の入力が残っていない古い履歴は、
         // 切寸法から逆算して入力値を復元する（縦エルボは柱寸と足の内訳が分からないため合計で出す）
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function snapValue(snap, key) {
+            if (!snap || snap[key] === undefined || snap[key] === null) return null;
+            return String(snap[key]);
+        }
+
         function buildEditFields(item) {
             const snap = (item.inputs && typeof item.inputs === 'object') ? item.inputs : null;
             const mainVal = parseHistoryMain(item.desc);
@@ -1621,28 +1834,28 @@
             const canInfer = mainNum !== null && resultNum !== null && !isNaN(mainNum) && !isNaN(resultNum);
 
             if (item.type === 'drain') {
-                let extra = snap && snap['d-extra'] !== undefined ? String(snap['d-extra']) : '';
+                let extra = snapValue(snap, 'd-extra') ?? '';
                 if (!snap) {
                     extra = canInfer ? trimNumStr(resultNum - mainNum + CONST_100.drainSub)
                                      : String(inputs['d-extra'] || '0');
                 }
                 return [
-                    { key: 'main', label: 'ドレン下 (mm)', value: snap && snap['d-core'] !== undefined ? String(snap['d-core']) : mainVal },
+                    { key: 'main', label: 'ドレン下 (mm)', value: snapValue(snap, 'd-core') ?? mainVal },
                     { key: 'extra', label: '吊金具 (mm)', value: extra }
                 ];
             }
 
             if (item.type === 'vertical') {
                 const mainField = { key: 'main', label: '芯-柱寸法 (mm)',
-                    value: snap && snap['v-core'] !== undefined ? String(snap['v-core']) : mainVal };
+                    value: snapValue(snap, 'v-core') ?? mainVal };
                 if (snap && (snap['v-leg'] !== undefined || snap['h-extra'] !== undefined)) {
                     return [
                         mainField,
-                        { key: 'leg', label: '足 (mm)', value: String(snap['v-leg'] ?? '') },
-                        { key: 'pillar', label: '柱寸法 (mm)', value: String(snap['h-extra'] ?? '') }
+                        { key: 'leg', label: '足 (mm)', value: snapValue(snap, 'v-leg') ?? '' },
+                        { key: 'pillar', label: '柱寸法 (mm)', value: snapValue(snap, 'h-extra') ?? '' }
                     ];
                 }
-                let plus = snap && snap['v-plus-combined'] !== undefined ? String(snap['v-plus-combined']) : '';
+                let plus = snapValue(snap, 'v-plus-combined') ?? '';
                 if (!snap && canInfer) {
                     const diff = resultNum - mainNum;
                     // 柱寸+足が0のときは +57 が付かない（calcVertical と同じ判定）
@@ -1656,7 +1869,7 @@
                 ];
             }
 
-            let pillar = snap && snap['h-extra'] !== undefined ? String(snap['h-extra']) : '';
+            let pillar = snapValue(snap, 'h-extra') ?? '';
             if (!snap) {
                 pillar = canInfer
                     ? trimNumStr((resultNum - mainNum + ((CONST_100.e * 2) - (CONST_100.d * 2))) * 2)
@@ -1664,7 +1877,7 @@
             }
             return [
                 { key: 'main', label: '芯-柱寸法 (mm)',
-                  value: snap && snap['h-core'] !== undefined ? String(snap['h-core']) : mainVal },
+                  value: snapValue(snap, 'h-core') ?? mainVal },
                 { key: 'pillar', label: '柱寸法 (mm)', value: pillar }
             ];
         }
@@ -1730,7 +1943,7 @@
                 <div class="edit-field">
                     <label for="edit-field-${f.key}">${f.label}</label>
                     <input id="edit-field-${f.key}" type="text" inputmode="decimal" autocomplete="off"
-                           value="${f.value}" oninput="updateEditResultDisplay()">
+                           value="${escapeHtml(f.value)}" oninput="updateEditResultDisplay()">
                 </div>
             `).join('');
 
@@ -1764,7 +1977,7 @@
             }
             for (const f of editFieldDefs) {
                 const v = editFieldValue(f.key);
-                if (v !== '' && isNaN(parseFloat(v))) {
+                if (v !== '' && !/^\d+(\.\d+)?$/.test(v)) {
                     showToast("数値を入力してください");
                     return;
                 }
@@ -1829,17 +2042,17 @@
                         </button>
                         <div>
                             <div class="flex items-center gap-2 mb-0.5">
-                                <span class="badge-type ${h.type}">${h.typeLabel}</span>
-                                <span class="text-orange-500 font-extrabold text-[15px] px-1">${slotNum}</span>
-                                <span class="text-[12px] font-bold text-zinc-300">${cleanDesc}</span>
-                                <span class="text-[11px] text-zinc-500">${h.time || ''}</span>
+                                <span class="badge-type ${escapeHtml(h.type)}">${escapeHtml(h.typeLabel)}</span>
+                                <span class="text-orange-500 font-extrabold text-[15px] px-1">${escapeHtml(slotNum)}</span>
+                                <span class="text-[12px] font-bold text-zinc-300">${escapeHtml(cleanDesc)}</span>
+                                <span class="text-[11px] text-zinc-500">${escapeHtml([h.date, h.time].filter(Boolean).join(' '))}</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-3">
                         <div class="text-right">
-                            <span class="text-lg font-extrabold text-white">${h.result || ''}</span>
+                            <span class="text-lg font-extrabold text-white">${escapeHtml(h.result || '')}</span>
                             ${h.result ? '<span class="text-[12px] text-zinc-400 font-bold ml-0.5">mm</span>' : ''}
                         </div>
                         ${!h.locked ? `
@@ -1858,15 +2071,25 @@
             if (el) copyRaw(el.innerText);
         }
 
-        function copyRaw(val) {
+        async function copyRaw(val) {
             if (!val || val === "---") return;
-            const t = document.createElement('textarea');
-            t.value = val.replace(/,/g, '');
-            document.body.appendChild(t);
-            t.select();
-            document.execCommand('copy');
-            document.body.removeChild(t);
-            showToast("切寸法をコピーしました: " + val + " mm");
+            const text = val.replace(/,/g, '');
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const t = document.createElement('textarea');
+                    t.value = text;
+                    document.body.appendChild(t);
+                    t.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(t);
+                    if (!ok) throw new Error('copy failed');
+                }
+                showToast("切寸法をコピーしました: " + val + " mm");
+            } catch (e) {
+                showToast("コピーできませんでした");
+            }
         }
 
         // ===== 保存データ（履歴）のPDF保存・共有 =====
@@ -1934,8 +2157,8 @@
             const colSlot = MARGIN + 8;
             const colType = MARGIN + 76;
             const colDesc = MARGIN + 196;
-            const colResultRight = PAGE_W - MARGIN - 150;
-            const colTime = PAGE_W - MARGIN - 118;
+            const colResultRight = PAGE_W - MARGIN - 176;
+            const colTime = PAGE_W - MARGIN - 144;
             const colLock = PAGE_W - MARGIN - 44;
 
             const pages = [];
@@ -1978,7 +2201,7 @@
                 ctx.textAlign = 'right';
                 ctx.fillText('切寸法', colResultRight, y + ROW_H / 2);
                 ctx.textAlign = 'left';
-                ctx.fillText('時刻', colTime, y + ROW_H / 2);
+                ctx.fillText('日時', colTime, y + ROW_H / 2);
                 ctx.fillText('ロック', colLock, y + ROW_H / 2);
                 y += ROW_H;
 
@@ -2010,7 +2233,11 @@
                     ctx.fillText(h.typeLabel || '', colType, cy);
                     ctx.fillStyle = '#222222';
                     ctx.font = '15px -apple-system, "Hiragino Sans", sans-serif';
-                    const cleanDesc = (h.desc || '').replace(/\s*\([^)]*\)/g, '');
+                    let cleanDesc = (h.desc || '').replace(/\s*\([^)]*\)/g, '');
+                    const descMaxW = colResultRight - colDesc - 110;
+                    while (cleanDesc.length > 1 && ctx.measureText(cleanDesc).width > descMaxW) {
+                        cleanDesc = cleanDesc.slice(0, -2) + '…';
+                    }
                     ctx.fillText(cleanDesc, colDesc, cy);
                     if (h.result) {
                         ctx.textAlign = 'right';
@@ -2021,7 +2248,7 @@
                     }
                     ctx.fillStyle = '#666666';
                     ctx.font = '14px -apple-system, "Hiragino Sans", sans-serif';
-                    ctx.fillText(h.time || '', colTime, cy);
+                    ctx.fillText([h.date, h.time].filter(Boolean).join(' '), colTime, cy);
                     if (h.locked) {
                         ctx.fillStyle = '#b8860b';
                         ctx.font = 'bold 14px -apple-system, "Hiragino Sans", sans-serif';
@@ -2101,19 +2328,25 @@
             return new Blob(chunks, { type: 'application/pdf' });
         }
 
+        let toastTimer = null;
         function showToast(msg) {
             const t = document.getElementById('toast');
             if (t) {
                 t.innerText = msg;
                 t.classList.add('show');
-                setTimeout(() => t.classList.remove('show'), 1400);
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => t.classList.remove('show'), 1400);
             }
         }
 
         function formatNum(num) {
             if (!num && num !== 0) return "";
-            const parts = num.toString().split(".");
-            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            const n = Number(String(num).replace(/,/g, ''));
+            if (!isFinite(n)) return "";
+            const parts = String(num).replace(/,/g, '').split(".");
+            const sign = parts[0].startsWith('-') ? '-' : '';
+            const intPart = parts[0].replace('-', '').replace(/^0+(?=\d)/, '');
+            parts[0] = sign + intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
             return parts.join(".");
         }
 
@@ -2146,6 +2379,11 @@
             renderHistories();
             updateDiagramValues();
             updateNetworkStatus();
+
+            // PWA（オフライン対応）。オンライン時は常に最新を取得する方式（sw.js側）
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
         });
     </script>
 </body>
