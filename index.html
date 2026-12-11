@@ -521,6 +521,19 @@
         .edit-field select:focus {
             border-color: var(--ios-orange);
         }
+        .edit-result-display {
+            height: 44px;
+            background: #242428;
+            border: 1px solid #3a3a40;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 800;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
 
         .history-item.is-locked {
             border-color: var(--ios-orange);
@@ -610,13 +623,10 @@
                 <label for="edit-slot">番号</label>
                 <select id="edit-slot"></select>
             </div>
+            <div id="edit-fields"></div>
             <div class="edit-field">
-                <label id="edit-main-label" for="edit-main">寸法 (mm)</label>
-                <input id="edit-main" type="text" inputmode="decimal" autocomplete="off" oninput="onEditMainInput()">
-            </div>
-            <div class="edit-field">
-                <label for="edit-result">切寸法 (mm)</label>
-                <input id="edit-result" type="text" inputmode="decimal" autocomplete="off">
+                <label>切寸法 (mm) ※自動計算</label>
+                <div id="edit-result-display" class="edit-result-display">---</div>
             </div>
             <p id="edit-note" class="text-[12px] text-zinc-500 mb-4 leading-relaxed"></p>
             <div class="grid grid-cols-2 gap-2">
@@ -1435,6 +1445,17 @@
             return str;
         }
 
+        // 履歴編集で入力値をそのまま直せるよう、保存時の入力を一緒に残す
+        function recordInputsFor(type) {
+            if (type === 'drain') {
+                return { 'd-core': inputs['d-core'], 'd-extra': inputs['d-extra'] };
+            }
+            if (type === 'vertical') {
+                return { 'v-core': inputs['v-core'], 'v-leg': inputs['v-leg'], 'h-extra': inputs['h-extra'] };
+            }
+            return { 'h-core': inputs['h-core'], 'h-extra': inputs['h-extra'] };
+        }
+
         function saveAllRecords() {
             const drainRes = calcDrain();
             const vertRes = calcVertical();
@@ -1454,6 +1475,7 @@
                     slot: String(currentSlot),
                     desc: (cDrain && cDrain !== '0') ? `ドレン下:${formatNum(cDrain)}` : 'ドレン下:',
                     result: (cDrain && cDrain !== '0') ? drainRes : '',
+                    inputs: recordInputsFor('drain'),
                     time: nowTime,
                     locked: false
                 },
@@ -1464,6 +1486,7 @@
                     slot: String(currentSlot),
                     desc: (cVert && cVert !== '0') ? `芯-柱:${formatNum(cVert)}` : '芯-柱:',
                     result: (cVert && cVert !== '0') ? vertRes : '',
+                    inputs: recordInputsFor('vertical'),
                     time: nowTime,
                     locked: false
                 },
@@ -1474,6 +1497,7 @@
                     slot: String(currentSlot),
                     desc: (cHoriz && cHoriz !== '0') ? `芯-柱:${formatNum(cHoriz)}` : '芯-柱:',
                     result: (cHoriz && cHoriz !== '0') ? horizRes : '',
+                    inputs: recordInputsFor('horizontal'),
                     time: nowTime,
                     locked: false
                 }
@@ -1525,6 +1549,7 @@
                 slot: String(currentSlot),
                 desc: descStr,
                 result: hasVal ? res : '',
+                inputs: recordInputsFor(type),
                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                 locked: false
             };
@@ -1571,14 +1596,112 @@
         }
 
         // ===== 履歴データの編集（タップで開く） =====
+        // 切寸法は答えなので編集させず、切寸法以外の入力値だけを編集して自動計算する
         let editingHistoryId = null;
-        let editOriginalMain = null;
-        let editOriginalResult = null;
+        let editFieldDefs = [];
 
         function parseHistoryMain(desc) {
             const m = String(desc || '').match(/:\s*([\d,]*\.?\d*)\s*$/);
             if (!m || m[1] === '') return '';
             return m[1].replace(/,/g, '');
+        }
+
+        function trimNumStr(n) {
+            return String(Math.round(n * 10) / 10);
+        }
+
+        // 編集欄の構成と初期値。保存時の入力が残っていない古い履歴は、
+        // 切寸法から逆算して入力値を復元する（縦エルボは柱寸と足の内訳が分からないため合計で出す）
+        function buildEditFields(item) {
+            const snap = (item.inputs && typeof item.inputs === 'object') ? item.inputs : null;
+            const mainVal = parseHistoryMain(item.desc);
+            const mainNum = mainVal === '' ? null : parseFloat(mainVal);
+            const resultVal = String(item.result || '').replace(/,/g, '');
+            const resultNum = resultVal === '' ? null : parseFloat(resultVal);
+            const canInfer = mainNum !== null && resultNum !== null && !isNaN(mainNum) && !isNaN(resultNum);
+
+            if (item.type === 'drain') {
+                let extra = snap && snap['d-extra'] !== undefined ? String(snap['d-extra']) : '';
+                if (!snap) {
+                    extra = canInfer ? trimNumStr(resultNum - mainNum + CONST_100.drainSub)
+                                     : String(inputs['d-extra'] || '0');
+                }
+                return [
+                    { key: 'main', label: 'ドレン下 (mm)', value: snap && snap['d-core'] !== undefined ? String(snap['d-core']) : mainVal },
+                    { key: 'extra', label: '吊金具 (mm)', value: extra }
+                ];
+            }
+
+            if (item.type === 'vertical') {
+                const mainField = { key: 'main', label: '芯-柱寸法 (mm)',
+                    value: snap && snap['v-core'] !== undefined ? String(snap['v-core']) : mainVal };
+                if (snap && (snap['v-leg'] !== undefined || snap['h-extra'] !== undefined)) {
+                    return [
+                        mainField,
+                        { key: 'leg', label: '足 (mm)', value: String(snap['v-leg'] ?? '') },
+                        { key: 'pillar', label: '柱寸法 (mm)', value: String(snap['h-extra'] ?? '') }
+                    ];
+                }
+                let plus = snap && snap['v-plus-combined'] !== undefined ? String(snap['v-plus-combined']) : '';
+                if (!snap && canInfer) {
+                    const diff = resultNum - mainNum;
+                    // 柱寸+足が0のときは +57 が付かない（calcVertical と同じ判定）
+                    plus = trimNumStr(diff === -((CONST_100.e * 2) - (CONST_100.d * 2))
+                        ? 0
+                        : diff + ((CONST_100.e * 2) - (CONST_100.d * 2)) - CONST_100.distX);
+                }
+                return [
+                    mainField,
+                    { key: 'plusCombined', label: '柱寸+足 合計 (mm)', value: plus }
+                ];
+            }
+
+            let pillar = snap && snap['h-extra'] !== undefined ? String(snap['h-extra']) : '';
+            if (!snap) {
+                pillar = canInfer
+                    ? trimNumStr((resultNum - mainNum + ((CONST_100.e * 2) - (CONST_100.d * 2))) * 2)
+                    : String(inputs['h-extra'] || '');
+            }
+            return [
+                { key: 'main', label: '芯-柱寸法 (mm)',
+                  value: snap && snap['h-core'] !== undefined ? String(snap['h-core']) : mainVal },
+                { key: 'pillar', label: '柱寸法 (mm)', value: pillar }
+            ];
+        }
+
+        function editFieldValue(key) {
+            const el = document.getElementById('edit-field-' + key);
+            return el ? el.value.trim().replace(/,/g, '') : '';
+        }
+
+        // 入力値から切寸法を計算する（本体の calcDrain / calcVertical / calcHorizontal と同じ式）
+        function calcEditResult(item) {
+            const main = parseFloat(editFieldValue('main'));
+            if (isNaN(main) || main === 0) return '';
+            const num = key => {
+                const v = parseFloat(editFieldValue(key));
+                return isNaN(v) ? 0 : v;
+            };
+            let res;
+            if (item.type === 'drain') {
+                res = main + num('extra') - CONST_100.drainSub;
+            } else if (item.type === 'vertical') {
+                const hasSeparate = editFieldDefs.some(f => f.key === 'leg');
+                const autoPlus = hasSeparate ? num('leg') + num('pillar') : num('plusCombined');
+                res = main + autoPlus + (autoPlus > 0 ? CONST_100.distX : 0)
+                    - ((CONST_100.e * 2) - (CONST_100.d * 2));
+            } else {
+                res = main + (num('pillar') / 2) - ((CONST_100.e * 2) - (CONST_100.d * 2));
+            }
+            return formatNum(Math.round(res * 10) / 10);
+        }
+
+        function updateEditResultDisplay() {
+            const item = histories.find(x => x.id === editingHistoryId);
+            const display = document.getElementById('edit-result-display');
+            if (!item || !display) return;
+            const res = calcEditResult(item);
+            display.innerText = res === '' ? '---' : `${res} mm`;
         }
 
         function openEditHistory(id) {
@@ -1590,14 +1713,7 @@
             }
 
             editingHistoryId = id;
-            const mainVal = parseHistoryMain(item.desc);
-            const resultVal = String(item.result || '').replace(/,/g, '');
-            editOriginalMain = mainVal === '' ? null : parseFloat(mainVal);
-            editOriginalResult = resultVal === '' ? null : parseFloat(resultVal);
-
             document.getElementById('edit-title').innerText = `${item.typeLabel || ''} の履歴を編集`;
-            document.getElementById('edit-main-label').innerText =
-                (item.type === 'drain' ? 'ドレン下' : '芯-柱寸法') + ' (mm)';
 
             const slotSel = document.getElementById('edit-slot');
             slotSel.innerHTML = '';
@@ -1609,23 +1725,23 @@
             }
             slotSel.value = String(parseInt(item.slot || item.customNo || '1', 10) || 1);
 
-            document.getElementById('edit-main').value = mainVal;
-            document.getElementById('edit-result').value = resultVal;
-            document.getElementById('edit-note').innerText =
-                (editOriginalMain !== null && editOriginalResult !== null)
-                    ? '寸法を変えると切寸法も同じ分だけ自動で変わります。切寸法だけ直接直すこともできます。'
-                    : '切寸法は直接入力してください。';
+            editFieldDefs = buildEditFields(item);
+            document.getElementById('edit-fields').innerHTML = editFieldDefs.map(f => `
+                <div class="edit-field">
+                    <label for="edit-field-${f.key}">${f.label}</label>
+                    <input id="edit-field-${f.key}" type="text" inputmode="decimal" autocomplete="off"
+                           value="${f.value}" oninput="updateEditResultDisplay()">
+                </div>
+            `).join('');
 
+            const isOldVertical = item.type === 'vertical'
+                && editFieldDefs.some(f => f.key === 'plusCombined');
+            document.getElementById('edit-note').innerText = isOldVertical
+                ? '切寸法は入力値から自動計算されます。この履歴は柱寸と足の内訳が残っていないため、合計で編集します。'
+                : '切寸法は入力値から自動計算されます。';
+
+            updateEditResultDisplay();
             document.getElementById('edit-modal').classList.add('active');
-        }
-
-        function onEditMainInput() {
-            // 切寸法は主寸法に対して1対1で動く（ドレン下・縦・横とも）ため差分で再計算できる
-            if (editOriginalMain === null || editOriginalResult === null) return;
-            const newMain = parseFloat(document.getElementById('edit-main').value);
-            if (isNaN(newMain)) return;
-            const newResult = Math.round((editOriginalResult + (newMain - editOriginalMain)) * 10) / 10;
-            document.getElementById('edit-result').value = String(newResult);
         }
 
         function closeEditModal() {
@@ -1642,23 +1758,33 @@
             }
 
             const slotVal = parseInt(document.getElementById('edit-slot').value, 10);
-            const mainStr = document.getElementById('edit-main').value.trim().replace(/,/g, '');
-            const resultStr = document.getElementById('edit-result').value.trim().replace(/,/g, '');
-
             if (isNaN(slotVal) || slotVal < 1 || slotVal > 22) {
                 showToast("番号が正しくありません");
                 return;
             }
-            if ((mainStr !== '' && isNaN(parseFloat(mainStr))) ||
-                (resultStr !== '' && isNaN(parseFloat(resultStr)))) {
-                showToast("数値を入力してください");
-                return;
+            for (const f of editFieldDefs) {
+                const v = editFieldValue(f.key);
+                if (v !== '' && isNaN(parseFloat(v))) {
+                    showToast("数値を入力してください");
+                    return;
+                }
             }
 
+            const mainStr = editFieldValue('main');
             const mainLabel = item.type === 'drain' ? 'ドレン下' : '芯-柱';
             item.slot = String(slotVal);
             item.desc = mainStr === '' ? `${mainLabel}:` : `${mainLabel}:${formatNum(mainStr)}`;
-            item.result = resultStr === '' ? '' : formatNum(resultStr);
+            item.result = calcEditResult(item);
+
+            if (item.type === 'drain') {
+                item.inputs = { 'd-core': mainStr, 'd-extra': editFieldValue('extra') };
+            } else if (item.type === 'vertical') {
+                item.inputs = editFieldDefs.some(f => f.key === 'leg')
+                    ? { 'v-core': mainStr, 'v-leg': editFieldValue('leg'), 'h-extra': editFieldValue('pillar') }
+                    : { 'v-core': mainStr, 'v-plus-combined': editFieldValue('plusCombined') };
+            } else {
+                item.inputs = { 'h-core': mainStr, 'h-extra': editFieldValue('pillar') };
+            }
 
             saveToStorage();
             renderHistories();
