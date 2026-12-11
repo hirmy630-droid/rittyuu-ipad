@@ -487,6 +487,39 @@
             align-items: center;
             justify-content: space-between;
             transition: border-color 0.2s;
+            cursor: pointer;
+        }
+        .history-item:active {
+            border-color: #52525b;
+        }
+
+        .edit-field {
+            text-align: left;
+            margin-bottom: 12px;
+        }
+        .edit-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--label-gray);
+            margin-bottom: 4px;
+        }
+        .edit-field input,
+        .edit-field select {
+            width: 100%;
+            height: 44px;
+            background: #121214;
+            border: 1px solid #3a3a40;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            padding: 0 12px;
+            outline: none;
+        }
+        .edit-field input:focus,
+        .edit-field select:focus {
+            border-color: var(--ios-orange);
         }
 
         .history-item.is-locked {
@@ -564,6 +597,34 @@
                 </button>
                 <button onclick="executeResetInputs()" class="h-10 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl text-[13px]">
                     リセット
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 履歴データ編集モーダル -->
+    <div id="edit-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="edit-title" class="text-base font-bold text-white mb-4">履歴データを編集</h3>
+            <div class="edit-field">
+                <label for="edit-slot">番号</label>
+                <select id="edit-slot"></select>
+            </div>
+            <div class="edit-field">
+                <label id="edit-main-label" for="edit-main">寸法 (mm)</label>
+                <input id="edit-main" type="text" inputmode="decimal" autocomplete="off" oninput="onEditMainInput()">
+            </div>
+            <div class="edit-field">
+                <label for="edit-result">切寸法 (mm)</label>
+                <input id="edit-result" type="text" inputmode="decimal" autocomplete="off">
+            </div>
+            <p id="edit-note" class="text-[12px] text-zinc-500 mb-4 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeEditModal()" class="h-10 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold rounded-xl text-[13px]">
+                    キャンセル
+                </button>
+                <button onclick="saveEditHistory()" class="h-10 bg-orange-500 hover:bg-orange-400 text-white font-bold rounded-xl text-[13px]">
+                    保存
                 </button>
             </div>
         </div>
@@ -740,6 +801,7 @@
                         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span class="text-[13px] font-bold text-zinc-200">保存データ (履歴)</span>
                         <span id="history-count" class="text-[12px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0件</span>
+                        <span class="text-[11px] text-zinc-500 font-bold">タップで編集</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <button onclick="exportHistoriesPdf()" class="text-[12px] text-sky-300 hover:text-sky-200 font-bold px-2.5 py-1 rounded bg-sky-950/50 border border-sky-900/70">
@@ -820,6 +882,22 @@
             }
         } catch (e) {}
 
+        // 吊金具の寸法は番号ごとの値ではなく全番号共通にする。
+        // 旧データで共通値が未保存（0）の場合は、保存済みの番号から拾って引き継ぐ。
+        if (!secondaryDefaults['d-extra'] || secondaryDefaults['d-extra'] === '0') {
+            const foundSlot = [currentSlot, ...Object.keys(slotData).map(Number)]
+                .find(i => slotData[i] && slotData[i]['d-extra'] && slotData[i]['d-extra'] !== '0');
+            if (foundSlot) {
+                secondaryDefaults['d-extra'] = slotData[foundSlot]['d-extra'];
+                try {
+                    localStorage.setItem(SECONDARY_DEFAULTS_KEY, JSON.stringify(secondaryDefaults));
+                } catch (e) {}
+            }
+        }
+        for (let i = 1; i <= 22; i++) {
+            slotData[i]['d-extra'] = secondaryDefaults['d-extra'] || '0';
+        }
+
         const inputs = Object.assign({}, slotData[currentSlot]);
 
         const placeholders = {
@@ -878,7 +956,10 @@
                 inputs[key] = targetData[key] || '';
             });
 
-            ['d-extra', 'v-leg', 'h-extra'].forEach(field => {
+            // 吊金具は全番号共通なので、番号を変えても入力済みの寸法をそのまま使う
+            inputs['d-extra'] = secondaryDefaults['d-extra'] || '0';
+
+            ['v-leg', 'h-extra'].forEach(field => {
                 if (!inputs[field] && secondaryDefaults[field]) {
                     inputs[field] = secondaryDefaults[field];
                 }
@@ -932,6 +1013,13 @@
                 } catch (e) {}
             }
 
+            if (activeInputId === 'd-extra') {
+                // 全番号に同じ吊金具寸法を反映しておく（番号切替で0に戻らないように）
+                for (let i = 1; i <= 22; i++) {
+                    slotData[i]['d-extra'] = val;
+                }
+            }
+
             updateFieldDisplay(activeInputId, val);
             saveInputsToStorage();
 
@@ -948,6 +1036,13 @@
         }
 
         window.addEventListener('keydown', (e) => {
+            const editModal = document.getElementById('edit-modal');
+            if (editModal && editModal.classList.contains('active')) {
+                if (e.key === 'Escape') closeEditModal();
+                if (e.key === 'Enter') saveEditHistory();
+                return;
+            }
+
             const resetModal = document.getElementById('reset-modal');
             if (resetModal && resetModal.classList.contains('active')) {
                 if (e.key === 'Escape') closeResetModal();
@@ -1475,6 +1570,102 @@
             showToast("未ロックの履歴を削除しました");
         }
 
+        // ===== 履歴データの編集（タップで開く） =====
+        let editingHistoryId = null;
+        let editOriginalMain = null;
+        let editOriginalResult = null;
+
+        function parseHistoryMain(desc) {
+            const m = String(desc || '').match(/:\s*([\d,]*\.?\d*)\s*$/);
+            if (!m || m[1] === '') return '';
+            return m[1].replace(/,/g, '');
+        }
+
+        function openEditHistory(id) {
+            const item = histories.find(x => x.id === id);
+            if (!item) return;
+            if (item.locked) {
+                showToast("ロック中です。先にロックを外してください");
+                return;
+            }
+
+            editingHistoryId = id;
+            const mainVal = parseHistoryMain(item.desc);
+            const resultVal = String(item.result || '').replace(/,/g, '');
+            editOriginalMain = mainVal === '' ? null : parseFloat(mainVal);
+            editOriginalResult = resultVal === '' ? null : parseFloat(resultVal);
+
+            document.getElementById('edit-title').innerText = `${item.typeLabel || ''} の履歴を編集`;
+            document.getElementById('edit-main-label').innerText =
+                (item.type === 'drain' ? 'ドレン下' : '芯-柱寸法') + ' (mm)';
+
+            const slotSel = document.getElementById('edit-slot');
+            slotSel.innerHTML = '';
+            for (let i = 1; i <= 22; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = i;
+                slotSel.appendChild(opt);
+            }
+            slotSel.value = String(parseInt(item.slot || item.customNo || '1', 10) || 1);
+
+            document.getElementById('edit-main').value = mainVal;
+            document.getElementById('edit-result').value = resultVal;
+            document.getElementById('edit-note').innerText =
+                (editOriginalMain !== null && editOriginalResult !== null)
+                    ? '寸法を変えると切寸法も同じ分だけ自動で変わります。切寸法だけ直接直すこともできます。'
+                    : '切寸法は直接入力してください。';
+
+            document.getElementById('edit-modal').classList.add('active');
+        }
+
+        function onEditMainInput() {
+            // 切寸法は主寸法に対して1対1で動く（ドレン下・縦・横とも）ため差分で再計算できる
+            if (editOriginalMain === null || editOriginalResult === null) return;
+            const newMain = parseFloat(document.getElementById('edit-main').value);
+            if (isNaN(newMain)) return;
+            const newResult = Math.round((editOriginalResult + (newMain - editOriginalMain)) * 10) / 10;
+            document.getElementById('edit-result').value = String(newResult);
+        }
+
+        function closeEditModal() {
+            editingHistoryId = null;
+            const modal = document.getElementById('edit-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        function saveEditHistory() {
+            const item = histories.find(x => x.id === editingHistoryId);
+            if (!item) {
+                closeEditModal();
+                return;
+            }
+
+            const slotVal = parseInt(document.getElementById('edit-slot').value, 10);
+            const mainStr = document.getElementById('edit-main').value.trim().replace(/,/g, '');
+            const resultStr = document.getElementById('edit-result').value.trim().replace(/,/g, '');
+
+            if (isNaN(slotVal) || slotVal < 1 || slotVal > 22) {
+                showToast("番号が正しくありません");
+                return;
+            }
+            if ((mainStr !== '' && isNaN(parseFloat(mainStr))) ||
+                (resultStr !== '' && isNaN(parseFloat(resultStr)))) {
+                showToast("数値を入力してください");
+                return;
+            }
+
+            const mainLabel = item.type === 'drain' ? 'ドレン下' : '芯-柱';
+            item.slot = String(slotVal);
+            item.desc = mainStr === '' ? `${mainLabel}:` : `${mainLabel}:${formatNum(mainStr)}`;
+            item.result = resultStr === '' ? '' : formatNum(resultStr);
+
+            saveToStorage();
+            renderHistories();
+            closeEditModal();
+            showToast("履歴を更新しました");
+        }
+
         function saveToStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(histories));
@@ -1502,9 +1693,9 @@
                 const cleanDesc = (h.desc || '').replace(/\s*\([^)]*\)/g, '');
 
                 return `
-                <div class="history-item ${h.locked ? 'is-locked' : ''}">
+                <div class="history-item ${h.locked ? 'is-locked' : ''}" onclick="openEditHistory(${h.id})">
                     <div class="flex items-center gap-2.5">
-                        <button onclick="toggleLock(${h.id})" class="p-1 rounded text-zinc-500 hover:text-amber-500">
+                        <button onclick="event.stopPropagation(); toggleLock(${h.id})" class="p-1 rounded text-zinc-500 hover:text-amber-500">
                             ${h.locked 
                                 ? '<svg width="18" height="18" fill="currentColor" class="text-amber-500" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>' 
                                 : '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>'
@@ -1521,12 +1712,12 @@
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <div class="text-right cursor-pointer" onclick="copyRaw('${h.result}')">
+                        <div class="text-right">
                             <span class="text-lg font-extrabold text-white">${h.result || ''}</span>
                             ${h.result ? '<span class="text-[12px] text-zinc-400 font-bold ml-0.5">mm</span>' : ''}
                         </div>
                         ${!h.locked ? `
-                        <button onclick="deleteHistory(${h.id})" class="p-1 text-zinc-500 hover:text-red-400">
+                        <button onclick="event.stopPropagation(); deleteHistory(${h.id})" class="p-1 text-zinc-500 hover:text-red-400">
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                         </button>
                         ` : '<div class="w-[24px]"></div>'}
