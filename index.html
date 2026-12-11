@@ -180,7 +180,7 @@
         .number-wheel {
             height: 260px;
             overflow-y: auto;
-            scroll-snap-type: y mandatory;
+            scroll-snap-type: y proximity;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
             padding: 104px 0;
@@ -196,6 +196,8 @@
             white-space: nowrap;
             scroll-snap-align: center;
             cursor: pointer;
+            transition: opacity 0.12s linear, transform 0.12s linear;
+            will-change: transform, opacity;
         }
         .number-option.selected { color: var(--ios-orange); font-weight: 800; }
 
@@ -1123,8 +1125,9 @@
         // 縦の柱寸+足は「横の柱寸法＋足」なので、足は差の140で固定になる。
         function standardDims(slot) {
             const n = parseInt(slot, 10);
-            if ((n >= 1 && n <= 13) || n === 20) return { vertical: 340, horizontal: 200, leg: 140 };
-            if (n >= 14 && n <= 19) return { vertical: 390, horizontal: 250, leg: 140 };
+            if ((n >= 1 && n <= 13) || n === 20) return { vertical: 340, horizontal: 200, leg: 140, drain: 425 };
+            if (n >= 14 && n <= 18) return { vertical: 390, horizontal: 250, leg: 140, drain: 470 };
+            if (n === 19) return { vertical: 390, horizontal: 250, leg: 140, drain: 425 };
             return null; // 21・22番は標準寸法なし（前番号から引き継ぎ）
         }
 
@@ -1133,6 +1136,7 @@
             if (!dims) return;
             inputs['h-extra'] = String(dims.horizontal);
             inputs['v-leg'] = String(dims.leg);
+            inputs['d-core'] = String(dims.drain);
             secondaryDefaults['h-extra'] = inputs['h-extra'];
             secondaryDefaults['v-leg'] = inputs['v-leg'];
             try {
@@ -1174,14 +1178,20 @@
                 item.textContent = dims
                     ? `${i}番=縦${dims.vertical} 横${dims.horizontal}`
                     : `${i}番`;
-                item.onclick = () => scrollWheelTo(i, true);
+                item.onclick = () => { pendingSlot = i; confirmSlot(); };
                 wheel.appendChild(item);
             }
-            wheel.onscroll = () => {
-                const idx = Math.max(0, Math.min(21, Math.round(wheel.scrollTop / WHEEL_ITEM_H)));
-                pendingSlot = idx + 1;
-                updateWheelStyles();
-            };
+            let wheelTicking = false;
+            wheel.addEventListener('scroll', () => {
+                if (wheelTicking) return;
+                wheelTicking = true;
+                requestAnimationFrame(() => {
+                    wheelTicking = false;
+                    const idx = Math.max(0, Math.min(21, Math.round(wheel.scrollTop / WHEEL_ITEM_H)));
+                    pendingSlot = idx + 1;
+                    updateWheelStyles();
+                });
+            }, { passive: true });
             updateWheelStyles();
         }
 
